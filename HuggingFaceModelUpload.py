@@ -8,7 +8,7 @@
 # INSTRUCTIONS:
 # 1. AUTHENTICATE FIRST: Run 'huggingface-cli login' in your terminal and paste a 'write' token.
 # 2. CONFIGURE: Ensure the variables in the Configuration section are correct.
-# 3. RUN: Execute this script from your project's root directory: `python upload_models_to_hf.py`
+# 3. RUN: Execute this script from your project's root directory: `python HuggingFaceModelUpload.py`
 
 from huggingface_hub import HfApi, create_repo
 import os
@@ -27,6 +27,8 @@ def upload_models_to_hub():
     """
     Uploads the entire contents of a local folder to a Hugging Face model repository.
     """
+    if MODEL_REPO_ON_HUB.startswith("<"):
+        raise ValueError("Please set MODEL_REPO_ON_HUB to 'your-username/your-repo-name' before running.")
     print("--- Starting Hugging Face Hub Model Upload Process ---")
 
     # --- 2. Verify Local Models Folder ---
