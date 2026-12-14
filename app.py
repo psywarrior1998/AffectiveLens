@@ -32,15 +32,18 @@ def load_models():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     # Download the champion classifier model from the Hugging Face Hub.
-    # The `resume_download` parameter is now removed.
-    model_path = hf_hub_download(repo_id=MODEL_REPO_ID, filename=MODEL_FILENAME)
-    classifier_model = joblib.load(model_path)
+    try:
+        model_path = hf_hub_download(repo_id=MODEL_REPO_ID, filename=MODEL_FILENAME)
+        classifier_model = joblib.load(model_path)
 
-    # Load the DistilBERT model and tokenizer
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_CHECKPOINT)
-    transformer_model = AutoModel.from_pretrained(MODEL_CHECKPOINT)
-    transformer_model.eval()
-    transformer_model.to(device)
+        # Load the DistilBERT model and tokenizer
+        tokenizer = AutoTokenizer.from_pretrained(MODEL_CHECKPOINT)
+        transformer_model = AutoModel.from_pretrained(MODEL_CHECKPOINT)
+        transformer_model.eval()
+        transformer_model.to(device)
+    except Exception as e:
+        st.error(f"Failed to load models from Hugging Face Hub: {e}")
+        st.stop()
 
     return tokenizer, transformer_model, classifier_model, device
 
@@ -65,10 +68,10 @@ def predict_emotion(text: str):
         text_embedding = outputs.last_hidden_state[:, 0, :].cpu().numpy()
 
     # Use the pre-loaded champion classifier to predict
-    predicted_class_index = final_model.predict(text_embedding)[0]
-    predicted_emotion_name = BROAD_EMOTION_CATEGORIES[predicted_class_index]
-
-    return predicted_emotion_name
+    predicted_class_index = int(final_model.predict(text_embedding)[0])
+    if 0 <= predicted_class_index < len(BROAD_EMOTION_CATEGORIES):
+        return BROAD_EMOTION_CATEGORIES[predicted_class_index]
+    return "neutral"
 
 
 # --- 4. Streamlit Application UI Layout ---
@@ -85,7 +88,7 @@ user_input = st.text_area(
 
 # Create a predict button
 if st.button('Classify Emotion'):
-    if user_input:
+    if user_input and user_input.strip():
         # Show a loading spinner while processing
         with st.spinner('Analyzing emotion...'):
             predicted_emotion = predict_emotion(user_input)

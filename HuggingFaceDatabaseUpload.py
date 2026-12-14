@@ -8,11 +8,10 @@
 # INSTRUCTIONS:
 # 1. AUTHENTICATE FIRST: Run 'huggingface-cli login' in your terminal and paste a 'write' token.
 # 2. CONFIGURE: Update the variables in the Configuration section below.
-# 3. RUN: Execute this script from your project's root directory: `python upload_folder_to_hf.py`
+# 3. RUN: Execute this script from your project's root directory: `python HuggingFaceDatabaseUpload.py`
 
 from huggingface_hub import HfApi, create_repo
 import os
-import shutil
 
 # --- 1. Configuration ---
 
@@ -24,14 +23,13 @@ DATASET_NAME_ON_HUB = "<your database repository name as per the above instructi
 # This script will upload the entire contents of this folder.
 LOCAL_FOLDER_TO_UPLOAD = "./notebooks/data"
 
-# A temporary folder to work in. This will be created and then deleted.
-TEMP_CLONE_FOLDER = "./temp_hf_clone"
-
 
 def upload_full_folder_to_hub():
     """
     Uploads the entire contents of a local folder to a Hugging Face dataset repository.
     """
+    if DATASET_NAME_ON_HUB.startswith("<"):
+        raise ValueError("Please set DATASET_NAME_ON_HUB to 'your-username/your-dataset-name' before running.")
     print("--- Starting Hugging Face Hub Folder Upload Process ---")
     
     # --- 2. Initialize the API and Create the Repo ---
